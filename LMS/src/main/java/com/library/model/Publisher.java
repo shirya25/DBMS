@@ -1,0 +1,32 @@
+package com.library.model;
+
+/**
+ * This class represents a publisher from the 'publishers' table.
+ */
+public class Publisher {
+
+    private int publisherId;
+    private String name;
+
+    // Default constructor
+    public Publisher() {
+    }
+
+    // --- Getters and Setters ---
+
+    public int getPublisherId() {
+        return publisherId;
+    }
+
+    public void setPublisherId(int publisherId) {
+        this.publisherId = publisherId;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+}
