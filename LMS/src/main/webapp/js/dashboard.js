@@ -1,14 +1,11 @@
-/**
- * This script handles the functionality for the library dashboard,
- * including tabbed navigation, fetching and displaying data from servlets,
- * and showing feedback messages after form submissions.
- */
+
 document.addEventListener('DOMContentLoaded', () => {
 
     // --- 1. Get references to all necessary HTML elements ---
     const sections = {
         borrow: document.getElementById('borrow-records-section'),
         students: document.getElementById('all-students-section'),
+        books: document.getElementById('all-books-section'),
         addStudent: document.getElementById('add-student-section'),
         addBook: document.getElementById('add-book-section')
     };
@@ -16,13 +13,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const navButtons = {
         borrow: document.getElementById('show-borrow-records-btn'),
         students: document.getElementById('show-all-students-btn'),
+        books: document.getElementById('show-all-books-btn'),
         addStudent: document.getElementById('show-add-student-btn'),
         addBook: document.getElementById('show-add-book-btn')
     };
 
     const tableBodies = {
         borrow: document.getElementById('borrow-records-table-body'),
-        students: document.getElementById('all-students-table-body')
+        students: document.getElementById('all-students-table-body'),
+        books: document.getElementById('all-books-table-body')
     };
 
     // --- 2. UI and Navigation Functions ---
@@ -122,6 +121,42 @@ document.addEventListener('DOMContentLoaded', () => {
             tableBodies.students.innerHTML = '<tr><td colspan="5">Error loading student data. Please check the console.</td></tr>';
         }
     }
+
+    // --- 3.1 fetch and displays books data...
+
+    async function fetchAndDisplayBooks() {
+            try {
+                const response = await fetch('books'); // GET request to StudentServlet
+                if (!response.ok) {
+                    throw new Error(`HTTP error! Status: ${response.status}`);
+                }
+                const books = await response.json();
+
+                tableBodies.books.innerHTML = ''; // Clear existing data
+
+                if (books.length === 0) {
+                    tableBodies.books.innerHTML = '<tr><td colspan="5">No books found.</td></tr>';
+                    return;
+                }
+
+                books.forEach(book => {
+                    const row = document.createElement('tr');
+                    // These keys match the fields in 'Student.java'
+                    row.innerHTML = `
+                        <td>${book.title || 'N/A'}</td>
+                        <td>${book.authors || 'N/A'}</td>
+                        <td>${book.publisherName || 'N/A'}</td>
+                        <td>${book.category || 'N/A'}</td>
+                        <td>${book.copies || 'N/A'}</td>
+                    `;
+                    tableBodies.books.appendChild(row);
+                });
+
+            } catch (error) {
+                  console.error('Failed to fetch books:', error);
+                  tableBodies.books.innerHTML = '<tr><td colspan="5">Error loading books data. Please check the console.</td></tr>';
+              }
+        }
     
     // --- 4. Handle URL Parameters for User Feedback ---
     
@@ -152,7 +187,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (feedbackMessage) {
             alert(feedbackMessage);
-            // Clean the URL to prevent the alert from showing again on refresh
             window.history.replaceState({}, document.title, window.location.pathname);
         }
     }
@@ -167,7 +201,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Check for feedback messages from server redirects
         handleUrlFeedback();
         
-        // Setup navigation button click events
+        //navigation button click events
         navButtons.borrow.addEventListener('click', () => {
             switchView('borrow');
             fetchAndDisplayBorrowRecords();
@@ -176,6 +210,11 @@ document.addEventListener('DOMContentLoaded', () => {
         navButtons.students.addEventListener('click', () => {
             switchView('students');
             fetchAndDisplayStudents();
+        });
+
+        navButtons.books.addEventListener('click', () => {
+                switchView('books');
+                fetchAndDisplayBooks();
         });
 
         navButtons.addStudent.addEventListener('click', () => switchView('addStudent'));
