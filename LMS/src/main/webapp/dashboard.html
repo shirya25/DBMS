@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Library Dashboard</title>
+    <title> Dashboard</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -12,6 +12,7 @@
     <nav>
         <button id="show-borrow-records-btn" class="nav-btn active">Borrow Records</button>
         <button id="show-all-students-btn" class="nav-btn">All Students</button>
+        <button id="show-all-books-btn" class="nav-btn">All Books</button>
         <button id="show-add-student-btn" class="nav-btn">Add Student</button>
         <button id="show-add-book-btn" class="nav-btn">Add Book</button>
         <a href="logout" class="logout-btn">Logout</a>
@@ -54,6 +55,25 @@
                 </tr>
                 </thead>
                 <tbody id="all-students-table-body">
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="all-books-section" class="content-section" style="display: none;">
+        <h2>All Books</h2>
+        <div class="table-container">
+            <table>
+                <thead>
+                <tr>
+                    <th>Title of book</th>
+                    <th>Author</th>
+                    <th>Publisher</th>
+                    <th>Category</th>
+                    <th>Qty</th>
+                </tr>
+                </thead>
+                <tbody id="all-books-table-body">
                 </tbody>
             </table>
         </div>
