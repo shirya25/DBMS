@@ -1,6 +1,7 @@
 package com.library.dao;
 
 import com.library.model.Book;
+import com.library.model.Student;
 import com.library.util.DatabaseConnection;
 
 import java.sql.*;
@@ -99,4 +100,56 @@ public class BookDAO {
     }
 
     // getAllBooks() method can be added here later if needed.
+    public List<Book> getAllBooks() {
+        List<Book> books = new ArrayList<>();
+        // This SQL query joins all the necessary tables to get full book details
+        String sql = "SELECT " +
+                "    b.book_id, " +
+                "    b.title, " +
+                "    p.name AS publisher_name, " +
+                "    c.name AS category_name, " +
+                "    b.total_copies, " +
+                "    b.available_copies, " +
+                "    GROUP_CONCAT(a.name SEPARATOR ', ') AS authors " +
+                "FROM " +
+                "    books b " +
+                "JOIN " +
+                "    publishers p ON b.publisher_id = p.publisher_id " +
+                "JOIN " +
+                "    categories c ON b.category_id = c.category_id " +
+                "JOIN " +
+                "    book_authors ba ON b.book_id = ba.book_id " +
+                "JOIN " +
+                "    authors a ON ba.author_id = a.author_id " +
+                "GROUP BY " +
+                "    b.book_id, b.title, p.name, c.name";
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             Statement statement = connection.createStatement();
+             ResultSet rs = statement.executeQuery(sql)) {
+
+            while (rs.next()) {
+                Book book = new Book();
+                // Map the correct column names from the SQL query to the Book object
+                book.setBookId(rs.getInt("book_id"));
+                book.setTitle(rs.getString("title"));
+                book.setPublisherName(rs.getString("publisher_name"));
+                book.setCategory(rs.getString("category_name"));
+                book.setCopies(rs.getInt("total_copies"));
+                book.setAvailableCopies(rs.getInt("available_copies"));
+
+                // The authors are returned as a single comma-separated string, so we split it
+                String authorsStr = rs.getString("authors");
+                if (authorsStr != null) {
+                    book.setAuthors(java.util.Arrays.asList(authorsStr.split(", ")));
+                }
+
+                books.add(book);
+            }
+        } catch (SQLException e) {
+            // This will print the detailed SQL error to your server's log/console
+            e.printStackTrace();
+        }
+        return books;
+    }
 }
